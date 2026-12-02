@@ -87,6 +87,3 @@ Internal handoffs, working-state notes, local setup notes, and contributor instr
 
 The project is not ready for deployment or real employee data. The included tenant and connectors are synthetic/in-memory prototypes. Do not connect real systems, credentials, or personal data. Security principles and implementation gaps are summarized in the English project overview and reflected in the contract schemas.
 
-## License
-
-No open-source license has been selected yet. Until a license is added, standard copyright applies and reuse is not granted by this repository.
