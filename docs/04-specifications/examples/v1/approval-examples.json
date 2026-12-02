@@ -1,0 +1,82 @@
+{
+  "action_plan": {
+    "plan_id": "plan_demo0001",
+    "tenant_id": "tenant_demo",
+    "actor_subject_id": "sub_anna_001",
+    "session_id": "ses_demo0001",
+    "chat_id": "chat_demo0001",
+    "task_id": "task_demo0001",
+    "capability_id": "calendar.one-to-one-scheduling",
+    "capability_version": "0.1.0",
+    "actions": [
+      {
+        "action_id": "act_demo00001",
+        "operation": "calendar.create_event",
+        "contract_version": "1.0",
+        "purpose": "schedule_one_to_one",
+        "normalized_input": {
+          "participant_subject_ids": ["sub_max_002"],
+          "title": "One-to-one",
+          "starts_at": "2026-09-02T08:00:00Z",
+          "ends_at": "2026-09-02T08:45:00Z",
+          "time_zone": "Europe/Berlin",
+          "idempotency_key": "idem_demo0001"
+        },
+        "target_snapshot": {"calendar_version": "calendar-rev-21"}
+      }
+    ],
+    "created_at": "2026-08-19T12:00:00Z",
+    "expires_at": "2026-08-19T12:10:00Z"
+  },
+  "risk_decision": {
+    "decision_id": "risk_demo0001",
+    "plan_id": "plan_demo0001",
+    "tenant_id": "tenant_demo",
+    "actor_subject_id": "sub_anna_001",
+    "baseline": "R2",
+    "risk_level": "R2",
+    "approval_level": "A1",
+    "modifiers": ["CROSS_USER_WRITE"],
+    "policy_profile": "tenant-default@3",
+    "decision": "require_approval",
+    "reasons": ["Создание встречи изменяет календари участников."],
+    "evaluated_at": "2026-08-19T12:00:01Z"
+  },
+  "approval_challenge": {
+    "challenge_id": "challenge_demo0001",
+    "plan_id": "plan_demo0001",
+    "plan_hash": "sha256:656c8141d17034926a530f2c2926c274a1f36f07ba32e8391290f010c406a043",
+    "tenant_id": "tenant_demo",
+    "actor_subject_id": "sub_anna_001",
+    "session_id": "ses_demo0001",
+    "approval_level": "A1",
+    "display": {
+      "template": "calendar.create_event.preview@1",
+      "locale": "ru-RU",
+      "batch_size": 1,
+      "items": [
+        {
+          "action_id": "act_demo00001",
+          "operation": "calendar.create_event",
+          "summary": "Создать One-to-one 2 сентября 2026 года с 10:00 до 10:45 Europe/Berlin.",
+          "affected_resources": ["sub_max_002"]
+        }
+      ]
+    },
+    "created_at": "2026-08-19T12:00:02Z",
+    "expires_at": "2026-08-19T12:10:00Z"
+  },
+  "approval_receipt": {
+    "approval_id": "approval_demo0001",
+    "challenge_id": "challenge_demo0001",
+    "plan_id": "plan_demo0001",
+    "plan_hash": "sha256:656c8141d17034926a530f2c2926c274a1f36f07ba32e8391290f010c406a043",
+    "tenant_id": "tenant_demo",
+    "approved_by": "sub_anna_001",
+    "session_id": "ses_demo0001",
+    "approved_at": "2026-08-19T12:01:00Z",
+    "expires_at": "2026-08-19T12:10:00Z",
+    "method": "explicit_confirmation",
+    "single_use": true
+  }
+}

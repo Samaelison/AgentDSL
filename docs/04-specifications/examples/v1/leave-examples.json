@@ -1,0 +1,20 @@
+{
+  "get_own_balance_input": {
+    "as_of_date": "2026-08-19"
+  },
+  "get_own_balance_output": {
+    "available": 18,
+    "reserved": 4,
+    "unit": "working_days",
+    "period": {
+      "starts_on": "2026-01-01",
+      "ends_on": "2026-12-31"
+    },
+    "expires_on": "2026-12-31",
+    "source": {
+      "source": "mock-hr-leave",
+      "observed_at": "2026-08-19T12:00:00Z",
+      "version": "17"
+    }
+  }
+}

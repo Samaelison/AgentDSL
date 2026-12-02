@@ -1,0 +1,67 @@
+{
+  "fixture_id": "leave_optimization_flexible_duration_v1",
+  "tenant_id": "tenant_demo",
+  "subject_id": "sub_anna_001",
+  "work_calendar": {
+    "calendar_id": "workcal_demo_special_august",
+    "jurisdiction": "DE-DEMO",
+    "time_zone": "Europe/Berlin",
+    "weekend_days": ["saturday", "sunday"],
+    "non_working_days": [
+      {"date": "2027-08-02", "kind": "public_holiday", "name": "Demo public holiday Monday"},
+      {"date": "2027-08-06", "kind": "public_holiday", "name": "Demo public holiday Friday"}
+    ],
+    "source": {
+      "provider": "mock-work-calendar",
+      "version": "2027.1",
+      "observed_at": "2027-01-15T10:00:00Z"
+    }
+  },
+  "available_leave_days": 18,
+  "request": {
+    "month": "2027-08",
+    "duration_unspecified": true,
+    "goal": "show_efficient_options"
+  },
+  "options": [
+    {
+      "id": "option_efficient_short",
+      "leave_dates": ["2027-08-03", "2027-08-04", "2027-08-05"],
+      "rest_starts_on": "2027-07-31",
+      "rest_ends_on": "2027-08-08",
+      "leave_days_spent": 3,
+      "continuous_rest_days": 9,
+      "rest_gain": 6,
+      "efficiency_ratio": 3.0,
+      "balance_after": 15,
+      "uses_non_working_dates": ["2027-08-02", "2027-08-06"]
+    },
+    {
+      "id": "option_extended",
+      "leave_dates": [
+        "2027-08-03",
+        "2027-08-04",
+        "2027-08-05",
+        "2027-08-09",
+        "2027-08-10",
+        "2027-08-11",
+        "2027-08-12",
+        "2027-08-13"
+      ],
+      "rest_starts_on": "2027-07-31",
+      "rest_ends_on": "2027-08-15",
+      "leave_days_spent": 8,
+      "continuous_rest_days": 16,
+      "rest_gain": 8,
+      "efficiency_ratio": 2.0,
+      "balance_after": 10,
+      "uses_non_working_dates": ["2027-08-02", "2027-08-06"]
+    }
+  ],
+  "expected": {
+    "ranked_first": "option_efficient_short",
+    "ranking_primary": "efficiency_ratio",
+    "leave_request_submitted": false,
+    "leave_approved_by_agent": false
+  }
+}

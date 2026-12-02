@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agentdsl:schema:v1:declarative-ir",
+  "title": "AgentDSL Plan Proposal and Execution IR v1",
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "properties": {
+        "source": {"enum": ["literal", "task_input", "trusted_context", "step_output"]},
+        "step_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$"},
+        "path": {"type": "string", "pattern": "^(?:/[^/~]*(?:~[01][^/~]*)*)*$"},
+        "value": {}
+      }
+    },
+    "guard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["binding", "predicate"],
+      "properties": {
+        "binding": {"$ref": "#/$defs/binding"},
+        "predicate": {"enum": ["exists", "equals", "non_empty", "count_lte", "status_succeeded"]},
+        "expected": {}
+      }
+    },
+    "proposalStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_id", "kind", "depends_on"],
+      "properties": {
+        "step_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$"},
+        "kind": {"enum": ["operation", "deterministic", "user_choice", "aggregate"]},
+        "depends_on": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$"}},
+        "capability_id": {"type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9-]*)+$"},
+        "operation": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+        "function_ref": {"type": "string", "pattern": "^function://[^\\s]{1,300}$"},
+        "input_hints": {"type": "object", "maxProperties": 50},
+        "for_each_source_step": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$"},
+        "result_name": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$"}
+      }
+    },
+    "planProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proposal_id", "task_id", "intent_summary", "intents", "requested_capabilities", "missing_inputs", "steps"],
+      "properties": {
+        "proposal_id": {"type": "string", "pattern": "^proposal_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "task_id": {"type": "string", "pattern": "^task_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "intent_summary": {"type": "string", "minLength": 3, "maxLength": 1000},
+        "intents": {"type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9-]*)+$"}},
+        "requested_capabilities": {"type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9-]*)+$"}},
+        "missing_inputs": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$"}},
+        "steps": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/proposalStep"}}
+      }
+    },
+    "executionStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_id", "kind", "depends_on", "input_bindings", "guards", "on_error"],
+      "properties": {
+        "step_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$"},
+        "kind": {"enum": ["operation", "deterministic", "bounded_map", "user_choice", "action_plan", "approval_gate", "aggregate"]},
+        "depends_on": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$"}},
+        "capability_id": {"type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9-]*)+$"},
+        "capability_version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+        "operation": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+        "contract_major": {"type": "integer", "minimum": 1, "maximum": 99},
+        "effect": {"enum": ["read", "draft", "mutate"]},
+        "function_ref": {"type": "string", "pattern": "^function://[^\\s]{1,300}$"},
+        "input_bindings": {"type": "object", "maxProperties": 100, "additionalProperties": {"$ref": "#/$defs/binding"}},
+        "source_binding": {"$ref": "#/$defs/binding"},
+        "guards": {"type": "array", "maxItems": 20, "items": {"$ref": "#/$defs/guard"}},
+        "max_items": {"type": "integer", "minimum": 1, "maximum": 10},
+        "max_parallel": {"type": "integer", "minimum": 1, "maximum": 4},
+        "source_step_ids": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$"}},
+        "action_plan_step_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$"},
+        "result_schema_ref": {"type": "string", "pattern": "^urn:agentdsl:schema:[^\\s]{1,300}$"},
+        "prompt_template_ref": {"type": "string", "pattern": "^prompt://[^\\s]{1,300}$"},
+        "on_error": {"enum": ["fail_task", "continue", "collect", "manual_handoff"]}
+      }
+    },
+    "executionIR": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "kind", "metadata", "trusted_context", "snapshots", "limits", "steps", "integrity"],
+      "properties": {
+        "api_version": {"const": "agentdsl.io/ir/v1alpha1"},
+        "kind": {"const": "ExecutionIR"},
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ir_id", "revision", "task_id", "chat_id", "compiled_at", "compiler_version"],
+          "properties": {
+            "ir_id": {"type": "string", "pattern": "^ir_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+            "parent_ir_id": {"type": "string", "pattern": "^ir_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+            "revision": {"type": "integer", "minimum": 1, "maximum": 1000},
+            "task_id": {"type": "string", "pattern": "^task_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+            "chat_id": {"type": "string", "pattern": "^chat_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+            "compiled_at": {"type": "string", "format": "date-time"},
+            "compiler_version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"}
+          }
+        },
+        "trusted_context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tenant_id", "actor_subject_id", "session_id"],
+          "properties": {
+            "tenant_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/tenantId"},
+            "actor_subject_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/subjectId"},
+            "session_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/sessionId"}
+          }
+        },
+        "snapshots": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["registry", "policy"],
+          "properties": {
+            "registry": {"type": "string", "minLength": 1, "maxLength": 128},
+            "policy": {"type": "string", "minLength": 1, "maxLength": 128}
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_steps", "max_operation_calls", "max_parallel_calls", "timeout_seconds"],
+          "properties": {
+            "max_steps": {"type": "integer", "minimum": 1, "maximum": 20},
+            "max_operation_calls": {"type": "integer", "minimum": 1, "maximum": 30},
+            "max_parallel_calls": {"type": "integer", "minimum": 1, "maximum": 4},
+            "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 600}
+          }
+        },
+        "steps": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/executionStep"}},
+        "integrity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["algorithm", "content_hash"],
+          "properties": {
+            "algorithm": {"const": "sha256"},
+            "content_hash": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "leave_planning_capability": {
+    "api_version": "agentdsl.io/v1alpha1",
+    "kind": "Capability",
+    "metadata": {
+      "id": "hr.leave-planning",
+      "version": "0.1.0",
+      "display_name": "Планирование отпуска",
+      "description": "Помогает сотруднику узнать собственный баланс и подобрать даты отпуска.",
+      "accountable_team": "team:agentdsl-core",
+      "contributor_teams": ["team:hr-platform"],
+      "lifecycle": "draft"
+    },
+    "intents": [
+      {"id": "leave.balance", "examples": ["Сколько у меня осталось дней отпуска?"]},
+      {"id": "leave.plan", "examples": ["Подбери десять дней отпуска в августе."]}
+    ],
+    "identity": {
+      "required_attributes": ["person.time_zone"],
+      "subject_mode": "actor_only"
+    },
+    "operations": [
+      {"id": "leave.get_own_balance", "contract_major": 1, "purpose": "leave_planning", "usage": "required"},
+      {"id": "work_calendar.list_non_working_days", "contract_major": 1, "purpose": "leave_planning", "usage": "required"},
+      {"id": "work_calendar.count_working_days", "contract_major": 1, "purpose": "leave_planning", "usage": "required"},
+      {"id": "calendar.list_own_events", "contract_major": 1, "purpose": "leave_planning", "usage": "required"},
+      {"id": "calendar.classify_protected_events", "contract_major": 1, "purpose": "leave_planning", "usage": "required"},
+      {"id": "calendar.find_availability", "contract_major": 1, "purpose": "leave_planning", "usage": "optional"}
+    ],
+    "data": {
+      "reads": [{"class": "personal", "categories": ["leave_balance", "calendar_busy_slots"]}],
+      "writes": []
+    },
+    "context": {
+      "memory": "task_only",
+      "share_with": [],
+      "retain_sensitive_values": false
+    },
+    "limits": {
+      "max_plan_steps": 20,
+      "max_operation_calls": 30,
+      "max_parallel_calls": 4,
+      "timeout_seconds": 600,
+      "max_retries": 2,
+      "max_affected_subjects": 10,
+      "budget_profile": "local-demo"
+    },
+    "behavior": {
+      "instruction_ref": "prompt://hr/leave-planning@1",
+      "response_language": "user_locale",
+      "citations": "required_for_knowledge"
+    },
+    "quality": {
+      "contract_tests": "tests://hr/leave-planning/contracts@1",
+      "eval_suite": "evals://hr/leave-planning@1",
+      "minimum_eval_score": 0.95
+    },
+    "dependencies": [
+      {"kind": "operation_contract", "ref": "contract://leave/get-own-balance@1"},
+      {"kind": "operation_contract", "ref": "contract://work-calendar/list-non-working-days@1"},
+      {"kind": "operation_contract", "ref": "contract://work-calendar/count-working-days@1"},
+      {"kind": "operation_contract", "ref": "contract://calendar/list-own-events@1"},
+      {"kind": "operation_contract", "ref": "contract://calendar/classify-protected-events@1"},
+      {"kind": "policy_profile", "ref": "policy://tenant/default@1"}
+    ]
+  }
+}

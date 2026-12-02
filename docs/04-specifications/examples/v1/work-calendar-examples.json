@@ -1,0 +1,62 @@
+{
+  "list_non_working_days_input": {
+    "period": {
+      "starts_on": "2027-08-01",
+      "ends_on": "2027-08-15"
+    },
+    "include_weekends": true
+  },
+  "list_non_working_days_output": {
+    "calendar_id": "workcal_demo_001",
+    "calendar_revision": "2027.1",
+    "time_zone": "Europe/Berlin",
+    "period": {
+      "starts_on": "2027-08-01",
+      "ends_on": "2027-08-15"
+    },
+    "weekend_days": ["saturday", "sunday"],
+    "days": [
+      {"date": "2027-08-01", "kind": "weekend", "name": "Sunday"},
+      {"date": "2027-08-02", "kind": "public_holiday", "name": "Demo public holiday", "jurisdiction": "DE-DEMO"},
+      {"date": "2027-08-06", "kind": "corporate_holiday", "name": "Demo company holiday"},
+      {"date": "2027-08-07", "kind": "weekend", "name": "Saturday"},
+      {"date": "2027-08-08", "kind": "weekend", "name": "Sunday"},
+      {"date": "2027-08-14", "kind": "weekend", "name": "Saturday"},
+      {"date": "2027-08-15", "kind": "weekend", "name": "Sunday"}
+    ],
+    "source": {
+      "source": "mock-work-calendar",
+      "observed_at": "2027-01-15T10:00:00Z",
+      "version": "2027.1"
+    }
+  },
+  "count_working_days_input": {
+    "period": {
+      "starts_on": "2027-08-01",
+      "ends_on": "2027-08-15"
+    }
+  },
+  "count_working_days_output": {
+    "calendar_id": "workcal_demo_001",
+    "calendar_revision": "2027.1",
+    "period": {
+      "starts_on": "2027-08-01",
+      "ends_on": "2027-08-15"
+    },
+    "working_days": 8,
+    "non_working_days": 7,
+    "total_calendar_days": 15,
+    "breakdown": {
+      "weekend": 5,
+      "public_holiday": 1,
+      "regional_holiday": 0,
+      "corporate_holiday": 1,
+      "personal_schedule": 0
+    },
+    "source": {
+      "source": "mock-work-calendar",
+      "observed_at": "2027-01-15T10:00:00Z",
+      "version": "2027.1"
+    }
+  }
+}

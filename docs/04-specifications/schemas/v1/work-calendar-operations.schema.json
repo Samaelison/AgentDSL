@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agentdsl:schema:v1:work-calendar-operations",
+  "title": "AgentDSL Work Calendar Operations v1",
+  "$defs": {
+    "datePeriod": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["starts_on", "ends_on"],
+      "properties": {
+        "starts_on": {"type": "string", "format": "date"},
+        "ends_on": {"type": "string", "format": "date"}
+      }
+    },
+    "nonWorkingDay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "kind", "name"],
+      "properties": {
+        "date": {"type": "string", "format": "date"},
+        "kind": {"enum": ["weekend", "public_holiday", "regional_holiday", "corporate_holiday", "personal_schedule"]},
+        "name": {"type": "string", "minLength": 1, "maxLength": 200},
+        "jurisdiction": {"type": "string", "minLength": 2, "maxLength": 64}
+      }
+    },
+    "listNonWorkingDaysInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["period"],
+      "properties": {
+        "period": {"$ref": "#/$defs/datePeriod"},
+        "include_weekends": {"type": "boolean", "default": true}
+      }
+    },
+    "listNonWorkingDaysOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calendar_id", "calendar_revision", "time_zone", "period", "weekend_days", "days", "source"],
+      "properties": {
+        "calendar_id": {"type": "string", "pattern": "^workcal_[A-Za-z0-9][A-Za-z0-9_-]{2,127}$"},
+        "calendar_revision": {"type": "string", "minLength": 1, "maxLength": 128},
+        "time_zone": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/timeZone"},
+        "period": {"$ref": "#/$defs/datePeriod"},
+        "weekend_days": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 7,
+          "uniqueItems": true,
+          "items": {"enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]}
+        },
+        "days": {"type": "array", "maxItems": 366, "items": {"$ref": "#/$defs/nonWorkingDay"}},
+        "source": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/provenance"}
+      }
+    },
+    "countWorkingDaysInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["period"],
+      "properties": {
+        "period": {"$ref": "#/$defs/datePeriod"}
+      }
+    },
+    "countWorkingDaysOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calendar_id", "calendar_revision", "period", "working_days", "non_working_days", "total_calendar_days", "breakdown", "source"],
+      "properties": {
+        "calendar_id": {"type": "string", "pattern": "^workcal_[A-Za-z0-9][A-Za-z0-9_-]{2,127}$"},
+        "calendar_revision": {"type": "string", "minLength": 1, "maxLength": 128},
+        "period": {"$ref": "#/$defs/datePeriod"},
+        "working_days": {"type": "number", "minimum": 0, "multipleOf": 0.25},
+        "non_working_days": {"type": "number", "minimum": 0, "multipleOf": 0.25},
+        "total_calendar_days": {"type": "integer", "minimum": 1, "maximum": 366},
+        "breakdown": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["weekend", "public_holiday", "regional_holiday", "corporate_holiday", "personal_schedule"],
+          "properties": {
+            "weekend": {"type": "number", "minimum": 0, "multipleOf": 0.25},
+            "public_holiday": {"type": "number", "minimum": 0, "multipleOf": 0.25},
+            "regional_holiday": {"type": "number", "minimum": 0, "multipleOf": 0.25},
+            "corporate_holiday": {"type": "number", "minimum": 0, "multipleOf": 0.25},
+            "personal_schedule": {"type": "number", "minimum": 0, "multipleOf": 0.25}
+          }
+        },
+        "source": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/provenance"}
+      }
+    }
+  }
+}

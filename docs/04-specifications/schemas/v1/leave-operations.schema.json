@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agentdsl:schema:v1:leave-operations",
+  "title": "AgentDSL Leave Operations v1",
+  "type": "object",
+  "$defs": {
+    "leavePeriod": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["starts_on", "ends_on"],
+      "properties": {
+        "starts_on": {"type": "string", "format": "date"},
+        "ends_on": {"type": "string", "format": "date"}
+      }
+    },
+    "getOwnBalanceInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "as_of_date": {"type": "string", "format": "date"}
+      }
+    },
+    "getOwnBalanceOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available", "reserved", "unit", "period", "source"],
+      "properties": {
+        "available": {"type": "number", "minimum": 0, "multipleOf": 0.25},
+        "reserved": {"type": "number", "minimum": 0, "multipleOf": 0.25},
+        "unit": {"const": "working_days"},
+        "period": {"$ref": "#/$defs/leavePeriod"},
+        "expires_on": {"type": "string", "format": "date"},
+        "source": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/provenance"}
+      }
+    }
+  }
+}

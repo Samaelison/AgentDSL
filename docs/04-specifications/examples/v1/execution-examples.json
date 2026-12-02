@@ -1,0 +1,96 @@
+{
+  "completed_execution": {
+    "execution_id": "exec_demo0001",
+    "plan_id": "plan_demo0001",
+    "plan_hash": "sha256:656c8141d17034926a530f2c2926c274a1f36f07ba32e8391290f010c406a043",
+    "approval_id": "approval_demo0001",
+    "tenant_id": "tenant_demo",
+    "actor_subject_id": "sub_anna_001",
+    "session_id": "ses_demo0001",
+    "state": "completed",
+    "created_at": "2026-08-19T12:01:01Z",
+    "updated_at": "2026-08-19T12:01:03Z",
+    "actions": [
+      {
+        "action_id": "act_demo00001",
+        "operation": "calendar.create_event",
+        "idempotency_key": "idem_demo0001",
+        "input_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "state": "succeeded",
+        "transitions": [
+          {"from": "prepared", "to": "claimed", "at": "2026-08-19T12:01:01Z", "reason": "APPROVAL_CLAIMED"},
+          {"from": "claimed", "to": "dispatching", "at": "2026-08-19T12:01:02Z", "reason": "CONNECTOR_DISPATCH"},
+          {"from": "dispatching", "to": "succeeded", "at": "2026-08-19T12:01:03Z", "reason": "RESULT_VALIDATED"}
+        ],
+        "attempts": [
+          {
+            "attempt_id": "attempt_demo0001",
+            "number": 1,
+            "connector_id": "mock-calendar",
+            "connector_version": "0.1.0",
+            "started_at": "2026-08-19T12:01:02Z",
+            "finished_at": "2026-08-19T12:01:03Z",
+            "delivery_status": "confirmed_received",
+            "result_reference": "event:evt_demo_001"
+          }
+        ],
+        "result_reference": "event:evt_demo_001"
+      }
+    ]
+  },
+  "unknown_execution": {
+    "execution_id": "exec_demo0002",
+    "plan_id": "plan_demo0001",
+    "plan_hash": "sha256:656c8141d17034926a530f2c2926c274a1f36f07ba32e8391290f010c406a043",
+    "approval_id": "approval_demo0001",
+    "tenant_id": "tenant_demo",
+    "actor_subject_id": "sub_anna_001",
+    "session_id": "ses_demo0001",
+    "state": "unknown_outcome",
+    "created_at": "2026-08-19T12:01:01Z",
+    "updated_at": "2026-08-19T12:01:12Z",
+    "reconciliation": {
+      "started_at": "2026-08-19T12:01:12Z",
+      "deadline_at": "2026-08-19T12:03:12Z",
+      "status": "active",
+      "checks": 0
+    },
+    "actions": [
+      {
+        "action_id": "act_demo00001",
+        "operation": "calendar.create_event",
+        "idempotency_key": "idem_demo0001",
+        "input_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "state": "unknown_outcome",
+        "transitions": [
+          {"from": "prepared", "to": "claimed", "at": "2026-08-19T12:01:01Z", "reason": "APPROVAL_CLAIMED"},
+          {"from": "claimed", "to": "dispatching", "at": "2026-08-19T12:01:02Z", "reason": "CONNECTOR_DISPATCH"},
+          {"from": "dispatching", "to": "unknown_outcome", "at": "2026-08-19T12:01:12Z", "reason": "CONNECTOR_TIMEOUT_AFTER_DISPATCH"}
+        ],
+        "attempts": [
+          {
+            "attempt_id": "attempt_demo0002",
+            "number": 1,
+            "connector_id": "mock-calendar",
+            "connector_version": "0.1.0",
+            "started_at": "2026-08-19T12:01:02Z",
+            "finished_at": "2026-08-19T12:01:12Z",
+            "delivery_status": "unknown",
+            "error": {
+              "code": "CONNECTOR_TIMEOUT",
+              "category": "unknown_outcome",
+              "safe_message": "Не удалось достоверно определить результат операции.",
+              "retryable": false
+            }
+          }
+        ],
+        "error": {
+          "code": "CONNECTOR_TIMEOUT",
+          "category": "unknown_outcome",
+          "safe_message": "Результат проверяется; повторное создание встречи пока заблокировано.",
+          "retryable": false
+        }
+      }
+    ]
+  }
+}

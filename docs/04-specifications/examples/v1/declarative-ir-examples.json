@@ -1,0 +1,222 @@
+{
+  "plan_proposal": {
+    "proposal_id": "proposal_demo0001",
+    "task_id": "task_demo0001",
+    "intent_summary": "Подобрать отпуск и организовать one-to-one с активными сотрудниками отдела А.",
+    "intents": ["leave.plan", "calendar.schedule-one-to-one"],
+    "requested_capabilities": ["hr.leave-planning", "calendar.one-to-one-scheduling"],
+    "missing_inputs": [],
+    "steps": [
+      {
+        "step_id": "resolve_department",
+        "kind": "operation",
+        "depends_on": [],
+        "capability_id": "calendar.one-to-one-scheduling",
+        "operation": "directory.resolve_department",
+        "input_hints": {"query": "Отдел А"},
+        "result_name": "department_matches"
+      },
+      {
+        "step_id": "list_members",
+        "kind": "operation",
+        "depends_on": ["resolve_department"],
+        "capability_id": "calendar.one-to-one-scheduling",
+        "operation": "directory.list_department_members",
+        "result_name": "department_members"
+      },
+      {
+        "step_id": "check_availability",
+        "kind": "operation",
+        "depends_on": ["list_members"],
+        "capability_id": "calendar.one-to-one-scheduling",
+        "operation": "calendar.find_availability",
+        "for_each_source_step": "list_members",
+        "result_name": "availability_by_employee"
+      },
+      {
+        "step_id": "build_schedule",
+        "kind": "deterministic",
+        "depends_on": ["check_availability"],
+        "capability_id": "calendar.one-to-one-scheduling",
+        "function_ref": "function://calendar/schedule-one-to-one@1",
+        "result_name": "meeting_candidates"
+      },
+      {
+        "step_id": "present_result",
+        "kind": "aggregate",
+        "depends_on": ["build_schedule"],
+        "result_name": "task_result"
+      }
+    ]
+  },
+  "execution_ir": {
+    "api_version": "agentdsl.io/ir/v1alpha1",
+    "kind": "ExecutionIR",
+    "metadata": {
+      "ir_id": "ir_demo000002",
+      "parent_ir_id": "ir_demo000001",
+      "revision": 2,
+      "task_id": "task_demo0001",
+      "chat_id": "chat_demo0001",
+      "compiled_at": "2026-08-19T13:00:00Z",
+      "compiler_version": "0.1.0"
+    },
+    "trusted_context": {
+      "tenant_id": "tenant_demo",
+      "actor_subject_id": "sub_anna_001",
+      "session_id": "ses_demo0001"
+    },
+    "snapshots": {
+      "registry": "registry-rev-17",
+      "policy": "tenant-default@3"
+    },
+    "limits": {
+      "max_steps": 20,
+      "max_operation_calls": 30,
+      "max_parallel_calls": 4,
+      "timeout_seconds": 600
+    },
+    "steps": [
+      {
+        "step_id": "resolve_department",
+        "kind": "operation",
+        "depends_on": [],
+        "capability_id": "calendar.one-to-one-scheduling",
+        "capability_version": "0.1.0",
+        "operation": "directory.resolve_department",
+        "contract_major": 1,
+        "effect": "read",
+        "input_bindings": {
+          "query": {"source": "task_input", "path": "/one_to_one/department_name"}
+        },
+        "guards": [],
+        "result_schema_ref": "urn:agentdsl:schema:v1:directory-operations#/$defs/resolveDepartmentOutput",
+        "on_error": "fail_task"
+      },
+      {
+        "step_id": "list_members",
+        "kind": "operation",
+        "depends_on": ["resolve_department"],
+        "capability_id": "calendar.one-to-one-scheduling",
+        "capability_version": "0.1.0",
+        "operation": "directory.list_department_members",
+        "contract_major": 1,
+        "effect": "read",
+        "input_bindings": {
+          "department_id": {"source": "step_output", "step_id": "resolve_department", "path": "/matches/0/department_id"}
+        },
+        "guards": [
+          {
+            "binding": {"source": "step_output", "step_id": "resolve_department", "path": "/resolution"},
+            "predicate": "equals",
+            "expected": "unique"
+          }
+        ],
+        "result_schema_ref": "urn:agentdsl:schema:v1:directory-operations#/$defs/listDepartmentMembersOutput",
+        "on_error": "fail_task"
+      },
+      {
+        "step_id": "check_availability",
+        "kind": "bounded_map",
+        "depends_on": ["list_members"],
+        "capability_id": "calendar.one-to-one-scheduling",
+        "capability_version": "0.1.0",
+        "operation": "calendar.find_availability",
+        "contract_major": 1,
+        "effect": "read",
+        "source_binding": {"source": "step_output", "step_id": "list_members", "path": "/members"},
+        "input_bindings": {
+          "window": {"source": "task_input", "path": "/one_to_one/window"},
+          "duration_minutes": {"source": "literal", "value": 45},
+          "time_zone": {"source": "trusted_context", "path": "/actor/time_zone"}
+        },
+        "guards": [
+          {
+            "binding": {"source": "step_output", "step_id": "list_members", "path": "/members"},
+            "predicate": "count_lte",
+            "expected": 10
+          }
+        ],
+        "max_items": 10,
+        "max_parallel": 4,
+        "result_schema_ref": "urn:agentdsl:schema:v1:calendar-operations#/$defs/findAvailabilityOutput",
+        "on_error": "collect"
+      },
+      {
+        "step_id": "build_schedule",
+        "kind": "deterministic",
+        "depends_on": ["check_availability"],
+        "capability_id": "calendar.one-to-one-scheduling",
+        "capability_version": "0.1.0",
+        "function_ref": "function://calendar/schedule-one-to-one@1",
+        "input_bindings": {
+          "availability": {"source": "step_output", "step_id": "check_availability", "path": ""},
+          "max_meetings_per_day": {"source": "task_input", "path": "/one_to_one/max_meetings_per_day"}
+        },
+        "guards": [],
+        "result_schema_ref": "urn:agentdsl:schema:v1:vertical-slice#/$defs/meetingCandidates",
+        "on_error": "fail_task"
+      },
+      {
+        "step_id": "build_action_plan",
+        "kind": "action_plan",
+        "depends_on": ["build_schedule"],
+        "input_bindings": {
+          "candidates": {"source": "step_output", "step_id": "build_schedule", "path": "/scheduled_meetings"}
+        },
+        "guards": [],
+        "source_step_ids": ["build_schedule"],
+        "result_schema_ref": "urn:agentdsl:schema:v1:action-plan#/$defs/actionPlan",
+        "on_error": "fail_task"
+      },
+      {
+        "step_id": "approve_action_plan",
+        "kind": "approval_gate",
+        "depends_on": ["build_action_plan"],
+        "input_bindings": {},
+        "guards": [],
+        "action_plan_step_id": "build_action_plan",
+        "result_schema_ref": "urn:agentdsl:schema:v1:approval-receipt#/$defs/approvalReceipt",
+        "on_error": "fail_task"
+      },
+      {
+        "step_id": "create_events",
+        "kind": "operation",
+        "depends_on": ["approve_action_plan"],
+        "capability_id": "calendar.one-to-one-scheduling",
+        "capability_version": "0.1.0",
+        "operation": "calendar.create_event",
+        "contract_major": 1,
+        "effect": "mutate",
+        "input_bindings": {
+          "approved_actions": {"source": "step_output", "step_id": "approve_action_plan", "path": "/approved_action_plan/actions"}
+        },
+        "guards": [
+          {
+            "binding": {"source": "step_output", "step_id": "approve_action_plan", "path": "/status"},
+            "predicate": "equals",
+            "expected": "approved"
+          }
+        ],
+        "result_schema_ref": "urn:agentdsl:schema:v1:execution-record#/$defs/executionRecord",
+        "on_error": "collect"
+      },
+      {
+        "step_id": "aggregate_result",
+        "kind": "aggregate",
+        "depends_on": ["create_events"],
+        "input_bindings": {
+          "execution": {"source": "step_output", "step_id": "create_events", "path": ""}
+        },
+        "guards": [],
+        "source_step_ids": ["create_events"],
+        "result_schema_ref": "urn:agentdsl:schema:v1:execution-record#/$defs/executionRecord",
+        "on_error": "manual_handoff"
+      }
+    ],
+    "integrity": {
+      "algorithm": "sha256",
+      "content_hash": "sha256:02546b58ec1bf198cd6657dffa252c76eee783181e5ac4d736c185a53e79ca8b"
+    }
+  }
+}

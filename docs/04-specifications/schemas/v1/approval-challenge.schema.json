@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agentdsl:schema:v1:approval-challenge",
+  "title": "AgentDSL Approval Challenge v1",
+  "$defs": {
+    "displayItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action_id", "operation", "summary", "affected_resources"],
+      "properties": {
+        "action_id": {"type": "string", "pattern": "^act_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "operation": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+        "summary": {"type": "string", "minLength": 3, "maxLength": 1000},
+        "affected_resources": {"type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 256}}
+      }
+    },
+    "approvalChallenge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["challenge_id", "plan_id", "plan_hash", "tenant_id", "actor_subject_id", "session_id", "approval_level", "display", "created_at", "expires_at"],
+      "properties": {
+        "challenge_id": {"type": "string", "pattern": "^challenge_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "plan_id": {"type": "string", "pattern": "^plan_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "plan_hash": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+        "tenant_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/tenantId"},
+        "actor_subject_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/subjectId"},
+        "session_id": {"type": "string", "pattern": "^ses_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "approval_level": {"enum": ["A1", "A2", "A3"]},
+        "display": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["template", "locale", "batch_size", "items"],
+          "properties": {
+            "template": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]{2,127}@[1-9][0-9]*$"},
+            "locale": {"type": "string", "pattern": "^[a-z]{2}-[A-Z]{2}$"},
+            "batch_size": {"type": "integer", "minimum": 1, "maximum": 10},
+            "items": {"type": "array", "minItems": 1, "maxItems": 10, "items": {"$ref": "#/$defs/displayItem"}}
+          }
+        },
+        "created_at": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "resolve_department_input": {
+    "query": "Отдел А",
+    "locale": "ru-RU",
+    "max_results": 10
+  },
+  "resolve_department_output": {
+    "resolution": "unique",
+    "matches": [
+      {
+        "department_id": "dep_a",
+        "display_name": "Отдел А",
+        "status": "active"
+      }
+    ],
+    "source": {
+      "source": "mock-directory",
+      "observed_at": "2026-08-19T11:00:00Z",
+      "version": "directory-rev-12"
+    }
+  },
+  "list_department_members_input": {
+    "department_id": "dep_a",
+    "include_inactive": false,
+    "page_size": 100
+  },
+  "list_department_members_output": {
+    "department_id": "dep_a",
+    "members": [
+      {
+        "subject_id": "sub_anna_001",
+        "display_name": "Анна Иванова",
+        "primary_email": "anna@example.test",
+        "job_title": "Project Manager",
+        "department_id": "dep_a",
+        "status": "active"
+      },
+      {
+        "subject_id": "sub_max_002",
+        "display_name": "Максим Орлов",
+        "primary_email": "max@example.test",
+        "job_title": "Software Engineer",
+        "department_id": "dep_a",
+        "status": "active"
+      }
+    ],
+    "source": {
+      "source": "mock-directory",
+      "observed_at": "2026-08-19T12:00:00Z",
+      "version": "42"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agentdsl:schema:v1:execution-record",
+  "title": "AgentDSL Execution Record v1",
+  "$defs": {
+    "actionState": {"enum": ["prepared", "claimed", "dispatching", "succeeded", "failed", "unknown_outcome", "reconciling", "manual_attention"]},
+    "aggregateState": {"enum": ["executing", "completed", "partially_completed", "failed", "unknown_outcome", "manual_handoff"]},
+    "stateTransition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "at", "reason"],
+      "properties": {
+        "from": {"$ref": "#/$defs/actionState"},
+        "to": {"$ref": "#/$defs/actionState"},
+        "at": {"type": "string", "format": "date-time"},
+        "reason": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,127}$"}
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attempt_id", "number", "connector_id", "connector_version", "started_at", "delivery_status"],
+      "properties": {
+        "attempt_id": {"type": "string", "pattern": "^attempt_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "number": {"type": "integer", "minimum": 1, "maximum": 11},
+        "connector_id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$"},
+        "connector_version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+        "started_at": {"type": "string", "format": "date-time"},
+        "finished_at": {"type": "string", "format": "date-time"},
+        "delivery_status": {"enum": ["not_dispatched", "dispatched", "confirmed_received", "unknown"]},
+        "result_reference": {"type": "string", "minLength": 1, "maxLength": 256},
+        "error": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/errorEnvelope"}
+      }
+    },
+    "actionExecution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action_id", "operation", "idempotency_key", "input_hash", "state", "transitions", "attempts"],
+      "properties": {
+        "action_id": {"type": "string", "pattern": "^act_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "operation": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+        "idempotency_key": {"type": "string", "pattern": "^idem_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "input_hash": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+        "state": {"$ref": "#/$defs/actionState"},
+        "transitions": {"type": "array", "maxItems": 50, "items": {"$ref": "#/$defs/stateTransition"}},
+        "attempts": {"type": "array", "maxItems": 11, "items": {"$ref": "#/$defs/attempt"}},
+        "result_reference": {"type": "string", "minLength": 1, "maxLength": 256},
+        "error": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/errorEnvelope"}
+      }
+    },
+    "reconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["started_at", "deadline_at", "status", "checks"],
+      "properties": {
+        "started_at": {"type": "string", "format": "date-time"},
+        "deadline_at": {"type": "string", "format": "date-time"},
+        "status": {"enum": ["active", "resolved", "manual_attention"]},
+        "checks": {"type": "integer", "minimum": 0, "maximum": 100},
+        "last_checked_at": {"type": "string", "format": "date-time"},
+        "result_reference": {"type": "string", "minLength": 1, "maxLength": 256}
+      }
+    },
+    "executionRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["execution_id", "plan_id", "plan_hash", "approval_id", "tenant_id", "actor_subject_id", "session_id", "state", "created_at", "updated_at", "actions"],
+      "properties": {
+        "execution_id": {"type": "string", "pattern": "^exec_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "plan_id": {"type": "string", "pattern": "^plan_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "plan_hash": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+        "approval_id": {"type": "string", "pattern": "^approval_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "tenant_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/tenantId"},
+        "actor_subject_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/subjectId"},
+        "session_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/sessionId"},
+        "state": {"$ref": "#/$defs/aggregateState"},
+        "created_at": {"type": "string", "format": "date-time"},
+        "updated_at": {"type": "string", "format": "date-time"},
+        "actions": {"type": "array", "minItems": 1, "maxItems": 10, "items": {"$ref": "#/$defs/actionExecution"}},
+        "reconciliation": {"$ref": "#/$defs/reconciliation"}
+      }
+    }
+  }
+}

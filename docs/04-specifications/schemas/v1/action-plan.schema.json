@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agentdsl:schema:v1:action-plan",
+  "title": "AgentDSL Canonical Action Plan v1",
+  "$defs": {
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action_id", "operation", "contract_version", "purpose", "normalized_input", "target_snapshot"],
+      "properties": {
+        "action_id": {"type": "string", "pattern": "^act_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "operation": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+        "contract_version": {"type": "string", "pattern": "^[1-9][0-9]*\\.[0-9]+$"},
+        "purpose": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,63}$"},
+        "normalized_input": {"type": "object", "minProperties": 1},
+        "target_snapshot": {"type": "object", "minProperties": 1}
+      }
+    },
+    "actionPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plan_id", "tenant_id", "actor_subject_id", "session_id", "chat_id", "task_id", "capability_id", "capability_version", "actions", "created_at", "expires_at"],
+      "properties": {
+        "plan_id": {"type": "string", "pattern": "^plan_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "tenant_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/tenantId"},
+        "actor_subject_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/subjectId"},
+        "session_id": {"type": "string", "pattern": "^ses_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "chat_id": {"type": "string", "pattern": "^chat_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "task_id": {"type": "string", "pattern": "^task_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "capability_id": {"type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9-]*)+$"},
+        "capability_version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+        "actions": {"type": "array", "minItems": 1, "maxItems": 10, "items": {"$ref": "#/$defs/action"}},
+        "created_at": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

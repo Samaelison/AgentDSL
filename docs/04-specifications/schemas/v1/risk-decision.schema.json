@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agentdsl:schema:v1:risk-decision",
+  "title": "AgentDSL Risk Decision v1",
+  "$defs": {
+    "riskLevel": {"enum": ["R0", "R1", "R2", "R3", "R4"]},
+    "approvalLevel": {"enum": ["A0", "A1", "A2", "A3", "A4"]},
+    "riskDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision_id", "plan_id", "tenant_id", "actor_subject_id", "baseline", "risk_level", "approval_level", "modifiers", "policy_profile", "decision", "evaluated_at"],
+      "properties": {
+        "decision_id": {"type": "string", "pattern": "^risk_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "plan_id": {"type": "string", "pattern": "^plan_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "tenant_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/tenantId"},
+        "actor_subject_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/subjectId"},
+        "baseline": {"$ref": "#/$defs/riskLevel"},
+        "risk_level": {"$ref": "#/$defs/riskLevel"},
+        "approval_level": {"$ref": "#/$defs/approvalLevel"},
+        "modifiers": {"type": "array", "maxItems": 50, "uniqueItems": true, "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,127}$"}},
+        "policy_profile": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}@[1-9][0-9]*$"},
+        "decision": {"enum": ["allow", "require_approval", "require_step_up", "require_second_party", "deny", "manual_handoff"]},
+        "reasons": {"type": "array", "maxItems": 20, "items": {"type": "string", "minLength": 3, "maxLength": 500}},
+        "evaluated_at": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

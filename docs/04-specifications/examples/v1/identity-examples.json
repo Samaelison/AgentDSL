@@ -1,0 +1,55 @@
+{
+  "principal": {
+    "tenant_id": "tenant_demo",
+    "subject_id": "sub_anna_001",
+    "status": "active",
+    "person": {
+      "display_name": "Анна Иванова",
+      "given_name": "Анна",
+      "family_name": "Иванова",
+      "primary_email": "anna@example.test",
+      "locale": "ru-RU",
+      "time_zone": "Europe/Berlin"
+    },
+    "employment": {
+      "employee_number": "E-1042",
+      "job_title": "Project Manager",
+      "department_id": "dep_a",
+      "manager_subject_id": "sub_manager_001",
+      "employment_type": "employee"
+    },
+    "memberships": {
+      "groups": ["group:dep-a"],
+      "roles": ["employee"]
+    },
+    "external_identities": [
+      {
+        "issuer": "local://agentdsl",
+        "external_subject": "account_anna_001",
+        "provider": "local"
+      }
+    ],
+    "provenance": {
+      "source": "mock-directory",
+      "observed_at": "2026-08-19T12:00:00Z",
+      "version": "42"
+    }
+  },
+  "session": {
+    "tenant_id": "tenant_demo",
+    "subject_id": "sub_anna_001",
+    "session_id": "ses_demo_001",
+    "authenticated_at": "2026-08-19T11:55:00Z",
+    "auth_method": "password",
+    "assurance": "aal1-like",
+    "provider": "local",
+    "expires_at": "2026-08-19T19:55:00Z"
+  },
+  "error": {
+    "code": "SOURCE_RATE_LIMITED",
+    "category": "transient",
+    "safe_message": "Корпоративная система временно ограничила запросы.",
+    "retryable": true,
+    "retry_after_ms": 30000
+  }
+}

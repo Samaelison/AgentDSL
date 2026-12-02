@@ -1,0 +1,153 @@
+{
+  "list_own_events_input": {
+    "window": {
+      "starts_at": "2027-08-01T00:00:00+02:00",
+      "ends_at": "2027-09-01T00:00:00+02:00"
+    },
+    "include_titles": false,
+    "max_results": 100
+  },
+  "list_own_events_output": {
+    "events": [
+      {
+        "event_id": "evt_quarter_review",
+        "starts_at": "2027-08-16T09:00:00+02:00",
+        "ends_at": "2027-08-16T12:00:00+02:00",
+        "availability": "busy",
+        "importance": "high",
+        "mobility": "non_movable",
+        "categories": ["quarter_review"]
+      },
+      {
+        "event_id": "evt_focus_time",
+        "starts_at": "2027-08-18T13:00:00+02:00",
+        "ends_at": "2027-08-18T14:00:00+02:00",
+        "availability": "busy",
+        "importance": "normal",
+        "mobility": "movable",
+        "categories": ["focus_time"]
+      }
+    ],
+    "time_zone": "Europe/Berlin",
+    "source": {
+      "source": "mock-calendar",
+      "observed_at": "2027-07-20T10:00:00Z",
+      "version": "calendar-rev-31"
+    }
+  },
+  "classify_protected_events_input": {
+    "events": [
+      {
+        "event_id": "evt_quarter_review",
+        "availability": "busy",
+        "importance": "high",
+        "mobility": "non_movable",
+        "categories": ["quarter_review"]
+      },
+      {
+        "event_id": "evt_focus_time",
+        "availability": "busy",
+        "importance": "normal",
+        "mobility": "movable",
+        "categories": ["focus_time"]
+      }
+    ]
+  },
+  "classify_protected_events_output": {
+    "policy_profile": "calendar-protection@1",
+    "decisions": [
+      {
+        "event_id": "evt_quarter_review",
+        "protected": true,
+        "reasons": ["HIGH_IMPORTANCE", "NON_MOVABLE"]
+      },
+      {
+        "event_id": "evt_focus_time",
+        "protected": false,
+        "reasons": []
+      }
+    ],
+    "source": {
+      "source": "policy-engine",
+      "observed_at": "2027-07-20T10:00:01Z",
+      "version": "calendar-protection@1"
+    }
+  },
+  "find_availability_input": {
+    "participant_subject_ids": ["sub_anna_001", "sub_max_002"],
+    "window": {
+      "starts_at": "2026-09-01T08:00:00Z",
+      "ends_at": "2026-09-15T18:00:00Z"
+    },
+    "duration_minutes": 45,
+    "time_zone": "Europe/Berlin",
+    "working_hours_only": true,
+    "max_results": 10
+  },
+  "find_availability_output": {
+    "slots": [
+      {
+        "starts_at": "2026-09-02T08:00:00Z",
+        "ends_at": "2026-09-02T08:45:00Z",
+        "participant_subject_ids": ["sub_anna_001", "sub_max_002"]
+      }
+    ],
+    "time_zone": "Europe/Berlin",
+    "source": {
+      "source": "mock-calendar",
+      "observed_at": "2026-08-19T12:00:00Z",
+      "version": "calendar-rev-21"
+    }
+  },
+  "create_event_input": {
+    "participant_subject_ids": ["sub_anna_001", "sub_max_002"],
+    "title": "One-to-one",
+    "description": "Регулярная встреча один на один.",
+    "starts_at": "2026-09-02T08:00:00Z",
+    "ends_at": "2026-09-02T08:45:00Z",
+    "time_zone": "Europe/Berlin",
+    "idempotency_key": "idem_one_to_one_anna_max_20260902"
+  },
+  "create_event_output": {
+    "event_id": "event_9001",
+    "status": "created",
+    "participants": [
+      {
+        "subject_id": "sub_anna_001",
+        "status": "accepted"
+      },
+      {
+        "subject_id": "sub_max_002",
+        "status": "invited"
+      }
+    ],
+    "source": {
+      "source": "mock-calendar",
+      "observed_at": "2026-08-19T12:00:01Z",
+      "version": "calendar-rev-22"
+    }
+  },
+  "replace_event_input": {
+    "event_id": "event_9001",
+    "expected_event_version": "calendar-event-v1",
+    "participant_subject_ids": ["sub_employee_021"],
+    "title": "One-to-one отдел C",
+    "idempotency_key": "idem_replace_event_9001_department_c"
+  },
+  "replace_event_output": {
+    "event_id": "event_9001",
+    "event_version": "calendar-event-v2",
+    "status": "replaced",
+    "removed_participants": [
+      {"subject_id": "sub_max_002", "notification": "cancellation_requested"}
+    ],
+    "added_participants": [
+      {"subject_id": "sub_employee_021", "status": "invited"}
+    ],
+    "source": {
+      "source": "mock-calendar",
+      "observed_at": "2026-08-19T12:05:00Z",
+      "version": "calendar-rev-23"
+    }
+  }
+}

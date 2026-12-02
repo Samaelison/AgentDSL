@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agentdsl:schema:v1:directory-operations",
+  "title": "AgentDSL Directory Operations v1",
+  "type": "object",
+  "$defs": {
+    "employeeSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject_id", "display_name", "department_id", "status"],
+      "properties": {
+        "subject_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/subjectId"},
+        "display_name": {"type": "string", "minLength": 1, "maxLength": 200},
+        "primary_email": {"type": "string", "format": "email", "maxLength": 320},
+        "job_title": {"type": "string", "minLength": 1, "maxLength": 200},
+        "department_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/departmentId"},
+        "status": {"enum": ["active", "suspended", "disabled"]}
+      }
+    },
+    "departmentSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["department_id", "display_name", "status"],
+      "properties": {
+        "department_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/departmentId"},
+        "display_name": {"type": "string", "minLength": 1, "maxLength": 200},
+        "parent_department_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/departmentId"},
+        "status": {"enum": ["active", "inactive"]}
+      }
+    },
+    "resolveDepartmentInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query"],
+      "properties": {
+        "query": {"type": "string", "minLength": 1, "maxLength": 200},
+        "locale": {"type": "string", "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"},
+        "max_results": {"type": "integer", "minimum": 1, "maximum": 20, "default": 10}
+      }
+    },
+    "resolveDepartmentOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolution", "matches", "source"],
+      "properties": {
+        "resolution": {"enum": ["unique", "ambiguous", "not_found"]},
+        "matches": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {"$ref": "#/$defs/departmentSummary"}
+        },
+        "source": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/provenance"}
+      }
+    },
+    "listDepartmentMembersInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["department_id"],
+      "properties": {
+        "department_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/departmentId"},
+        "include_inactive": {"type": "boolean", "default": false},
+        "page_size": {"type": "integer", "minimum": 1, "maximum": 200, "default": 100},
+        "cursor": {"type": "string", "minLength": 1, "maxLength": 512}
+      }
+    },
+    "listDepartmentMembersOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["department_id", "members", "source"],
+      "properties": {
+        "department_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/departmentId"},
+        "members": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/employeeSummary"},
+          "maxItems": 200
+        },
+        "next_cursor": {"type": "string", "minLength": 1, "maxLength": 512},
+        "source": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/provenance"}
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agentdsl:schema:v1:approval-receipt",
+  "title": "AgentDSL Approval Receipt v1",
+  "$defs": {
+    "approvalReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approval_id", "challenge_id", "plan_id", "plan_hash", "tenant_id", "approved_by", "session_id", "approved_at", "expires_at", "method", "single_use"],
+      "properties": {
+        "approval_id": {"type": "string", "pattern": "^approval_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "challenge_id": {"type": "string", "pattern": "^challenge_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "plan_id": {"type": "string", "pattern": "^plan_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "plan_hash": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+        "tenant_id": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/tenantId"},
+        "approved_by": {"$ref": "urn:agentdsl:schema:v1:common#/$defs/subjectId"},
+        "session_id": {"type": "string", "pattern": "^ses_[A-Za-z0-9][A-Za-z0-9_-]{7,127}$"},
+        "approved_at": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "method": {"enum": ["explicit_confirmation", "step_up", "second_party"]},
+        "single_use": {"const": true}
+      }
+    }
+  }
+}
